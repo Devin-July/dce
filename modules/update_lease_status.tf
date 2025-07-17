@@ -8,7 +8,7 @@ module "fan_out_update_lease_status_lambda" {
   namespace       = var.namespace
   description     = "Initiates the budget check lambda. Invokes a check-budget lamdba for each active lease"
   global_tags     = var.global_tags
-  handler         = "fan_out_update_lease_status"
+  handler         = "bootstrap"
   alarm_topic_arn = aws_sns_topic.alarms_topic.arn
 
   environment = {
@@ -30,7 +30,7 @@ module "update_lease_status_lambda" {
   name            = "update_lease_status-${var.namespace}"
   namespace       = var.namespace
   description     = "Checks spend for a lease within an AWS account, and locks lease if over budget"
-  handler         = "update_lease_status"
+  handler         = "bootstrap"
   global_tags     = var.global_tags
   alarm_topic_arn = aws_sns_topic.alarms_topic.arn
 

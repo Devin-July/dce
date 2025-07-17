@@ -9,7 +9,7 @@ module "accounts_lambda" {
   namespace       = var.namespace
   description     = "Handles API requests to the /accounts endpoint"
   global_tags     = var.global_tags
-  handler         = "accounts"
+  handler         = "bootstrap"
   alarm_topic_arn = aws_sns_topic.alarms_topic.arn
 
   environment = {

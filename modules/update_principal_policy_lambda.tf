@@ -4,7 +4,7 @@ module "update_principal_policy" {
   namespace       = var.namespace
   description     = "Updates the Principal Policy"
   global_tags     = var.global_tags
-  handler         = "update_principal_policy"
+  handler         = "bootstrap"
   alarm_topic_arn = aws_sns_topic.alarms_topic.arn
   dlq_enabled     = true
 

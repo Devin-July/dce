@@ -29,7 +29,7 @@ module "populate_reset_queue" {
   namespace       = var.namespace
   description     = "Enqueue all NotReady accounts to be reset."
   global_tags     = var.global_tags
-  handler         = "populate_reset_queue"
+  handler         = "bootstrap"
   alarm_topic_arn = aws_sns_topic.alarms_topic.arn
 
   environment = {
@@ -74,7 +74,7 @@ module "process_reset_queue" {
   namespace       = var.namespace
   description     = "Process events in the reset queue."
   global_tags     = var.global_tags
-  handler         = "process_reset_queue"
+  handler         = "bootstrap"
   alarm_topic_arn = aws_sns_topic.alarms_topic.arn
   # Should be a 1/6 of the SQS queue visibility timeout
   timeout = 30

@@ -4,7 +4,7 @@ module "lease_auth_lambda" {
   namespace       = var.namespace
   description     = "API /leases/id/auth endpoints"
   global_tags     = var.global_tags
-  handler         = "lease_auth"
+  handler         = "bootstrap"
   alarm_topic_arn = aws_sns_topic.alarms_topic.arn
 
   environment = {
