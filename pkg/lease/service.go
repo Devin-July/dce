@@ -278,7 +278,7 @@ func (a *Service) ListPages(query *Lease, fn func(*Leases) bool) error {
 		if !fn(records) {
 			break
 		}
-		if query.PrincipalID == nil {
+		if query.NextAccountID == nil && query.NextPrincipalID == nil {
 			break
 		}
 	}

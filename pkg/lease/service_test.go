@@ -707,3 +707,115 @@ func TestCreate(t *testing.T) {
 		})
 	}
 }
+
+func TestListPages(t *testing.T) {
+	tests := []struct {
+		name           string
+		query          *lease.Lease
+		mockResponses  []*lease.Leases
+		expectedCalls  int
+		expectedResult bool
+	}{
+		{
+			name: "should paginate through multiple pages by status",
+			query: &lease.Lease{
+				Status: lease.StatusActive.StatusPtr(),
+			},
+			mockResponses: []*lease.Leases{
+				{
+					{AccountID: ptrString("123"), PrincipalID: ptrString("user1")},
+				},
+				{
+					{AccountID: ptrString("456"), PrincipalID: ptrString("user2")},
+				},
+			},
+			expectedCalls:  2,
+			expectedResult: true,
+		},
+		{
+			name: "should stop when no continuation tokens",
+			query: &lease.Lease{
+				Status: lease.StatusActive.StatusPtr(),
+			},
+			mockResponses: []*lease.Leases{
+				{
+					{AccountID: ptrString("123"), PrincipalID: ptrString("user1")},
+				},
+			},
+			expectedCalls:  1,
+			expectedResult: true,
+		},
+		{
+			name: "should paginate with principal ID query",
+			query: &lease.Lease{
+				PrincipalID: ptrString("user1"),
+			},
+			mockResponses: []*lease.Leases{
+				{
+					{AccountID: ptrString("123"), PrincipalID: ptrString("user1")},
+				},
+				{
+					{AccountID: ptrString("456"), PrincipalID: ptrString("user1")},
+				},
+			},
+			expectedCalls:  2,
+			expectedResult: true,
+		},
+		{
+			name: "should handle empty results",
+			query: &lease.Lease{
+				Status: lease.StatusActive.StatusPtr(),
+			},
+			mockResponses: []*lease.Leases{
+				{},
+			},
+			expectedCalls:  1,
+			expectedResult: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mockDataSvc := &mocks.ReaderWriter{}
+
+			for i, response := range tt.mockResponses {
+				query := &lease.Lease{}
+				*query = *tt.query
+				if i < len(tt.mockResponses)-1 {
+					query.NextAccountID = ptrString("next-account")
+					query.NextPrincipalID = ptrString("next-principal")
+				} else {
+					query.NextAccountID = nil
+					query.NextPrincipalID = nil
+				}
+				mockDataSvc.On("List", mock.MatchedBy(func(q *lease.Lease) bool {
+					return true
+				})).Return(response, nil).Once().Run(func(args mock.Arguments) {
+					q := args.Get(0).(*lease.Lease)
+					if i < len(tt.mockResponses)-1 {
+						q.NextAccountID = ptrString("next-account")
+						q.NextPrincipalID = ptrString("next-principal")
+					} else {
+						q.NextAccountID = nil
+						q.NextPrincipalID = nil
+					}
+				})
+			}
+
+			leaseSvc := lease.NewService(lease.NewServiceInput{
+				DataSvc:  mockDataSvc,
+				EventSvc: &mocks.Eventer{},
+			})
+
+			callCount := 0
+			err := leaseSvc.ListPages(tt.query, func(leases *lease.Leases) bool {
+				callCount++
+				return true
+			})
+
+			assert.NoError(t, err)
+			assert.Equal(t, tt.expectedCalls, callCount)
+			mockDataSvc.AssertExpectations(t)
+		})
+	}
+}
