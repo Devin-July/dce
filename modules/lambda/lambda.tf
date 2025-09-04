@@ -1,7 +1,7 @@
 resource "aws_lambda_function" "fn" {
   function_name = var.name
   description   = var.description
-  runtime       = "provided.al2023"
+  runtime       = "provided.al2"
   handler       = var.handler
   role          = aws_iam_role.lambda_execution.arn
   timeout       = var.timeout
